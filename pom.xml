@@ -16,18 +16,20 @@
    </licenses>
 
   <properties>
-	<!-- JUnit 4 the last 2021 release -->
+    <!-- https://maven.apache.org/guides/mini/guide-java-target.html -->
+    <maven.compiler.release>25</maven.compiler.release>
+	  <!-- JUnit 4 the last release: 2021 -->
     <junitVersion>4.13.2</junitVersion>
   </properties>
 
   <dependencies>
-	<!-- Source: https://mvnrepository.com/artifact/junit/junit -->
-	<dependency>
-		<groupId>junit</groupId>
-		<artifactId>junit</artifactId>
-		<version>4.13.2</version>
-		<scope>test</scope>
-	</dependency>
+    <!-- Source: https://mvnrepository.com/artifact/junit/junit -->
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>${junitVersion}</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
 
