@@ -1,0 +1,18 @@
+package lan.debugcartel.lib.http;
+
+import java.net.http.HttpClient;
+import java.time.Duration;
+
+public class HttpClientCreator {
+   // Create a static, reusable instance of HttpClient
+   private static final HttpClient HTTP_CLIENT = HttpClient.newBuilder()
+           .version(HttpClient.Version.HTTP_2) // Use HTTP/2 or HTTP/1.1
+           .connectTimeout(Duration.ofSeconds(10)) // Set connection timeout
+           .build();
+
+   // Method to access the reusable HttpClient instance
+   public static HttpClient getHttpClient() {
+      return HTTP_CLIENT;
+   }
+}
+
