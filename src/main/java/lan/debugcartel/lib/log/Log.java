@@ -26,4 +26,7 @@ public final class Log {
         CONSOLE_LOG.failure(_context, format, args);
     }
 
+    public void failure(Throwable t, String format, Object... args) {
+        CONSOLE_LOG.failure(_context, t, format, args);
+    }
 }

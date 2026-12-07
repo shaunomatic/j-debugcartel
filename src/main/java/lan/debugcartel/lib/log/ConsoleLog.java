@@ -34,8 +34,12 @@ public final class ConsoleLog {
         } else {
             _errStream = errStream;
         }
-        _locale = locale;
-        _dtFormatter = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN, locale);
+        if (locale == null) {
+            _locale = Locale.getDefault();
+        } else {
+            _locale = locale;
+        }
+        _dtFormatter = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN, _locale);
     }
 
     public ConsoleLog(PrintStream outStream, PrintStream errStream) {
@@ -56,6 +60,12 @@ public final class ConsoleLog {
 
     public void failure(Context context, String format, Object... args) {
         log(_errStream, FAIL_PREFIX, createDateTimeString(), context, format, args);
+    }
+
+    public void failure(Context context, Throwable t, String format, Object... args) {
+        log(_errStream, FAIL_PREFIX, createDateTimeString(), context, format, args);
+        t.printStackTrace(_errStream);
+        _errStream.flush();
     }
 
     void log(PrintStream pStream, String level, String dateTime, Context context, String format, Object... args) {

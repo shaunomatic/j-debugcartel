@@ -15,7 +15,4 @@ mvn -Dtest=ConsoleLogTest test
 ```
 
 
-## Process Management
-
-https://github.com/brettwooldridge/NuProcess
 

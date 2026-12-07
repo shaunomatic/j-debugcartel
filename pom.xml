@@ -24,19 +24,13 @@
   </properties>
 
   <dependencies>
+
     <!-- Source: https://mvnrepository.com/artifact/junit/junit -->
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
       <version>${junitVersion}</version>
       <scope>test</scope>
-    </dependency>
-
-    <!-- Source: https://mvnrepository.com/artifact/com.zaxxer/nuprocess -->
-    <dependency>
-        <groupId>com.zaxxer</groupId>
-        <artifactId>nuprocess</artifactId>
-        <version>${nuProcessVersion}</version>
     </dependency>
 
   </dependencies>
