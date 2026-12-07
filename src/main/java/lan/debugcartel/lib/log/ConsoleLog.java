@@ -66,10 +66,17 @@ public final class ConsoleLog {
         log(_errStream, FAIL_PREFIX, createDateTimeString(), context, format, args);
         t.printStackTrace(_errStream);
         _errStream.flush();
+        var tCause = t.getCause();
+        if (tCause != null) {
+            _errStream.format("EXCEPTION CAUSE %s", LINE_SEPARATOR);
+            tCause.printStackTrace(_errStream);
+            _errStream.flush();
+        }
     }
 
     void log(PrintStream pStream, String level, String dateTime, Context context, String format, Object... args) {
-        var f = level + dateTime + SEPARATOR_CHAR + context.name + SEPARATOR_CHAR + format + LINE_SEPARATOR;
+        var f = level + dateTime + SEPARATOR_CHAR +  Thread.currentThread().getName() + 
+                    SEPARATOR_CHAR + context.name + SEPARATOR_CHAR + format + LINE_SEPARATOR;
         pStream.format(_locale, f, args);
         pStream.flush();
     }
