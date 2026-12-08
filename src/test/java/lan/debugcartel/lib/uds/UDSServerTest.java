@@ -32,7 +32,7 @@ public class UDSServerTest {
 	@Test
 	public void testServer() throws Exception {
 
-        var server = new UnixDomainSocketServer("test", requestHandler);
+        var server = new UDSServer("test", requestHandler);
         var executorService = Executors.newSingleThreadExecutor();
         System.out.println("Starting server");
         var thread = Thread.ofPlatform()
@@ -47,6 +47,8 @@ public class UDSServerTest {
         
         System.out.println("Wait to start client");
         Thread.sleep(3000);
+        System.out.println("Starting client ...");
+
         assertTrue("server is still alive", thread.isAlive());
 
         //assertEquals("Response succeeded", response.statusCode(), 200);

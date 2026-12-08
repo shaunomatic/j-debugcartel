@@ -11,9 +11,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import lan.debugcartel.lib.log.Log;
 
-public class UnixDomainSocketServer {
+public class UDSServer {
 
-    private final static Log LOG = Log.Create(UnixDomainSocketServer.class.getName());
+    private final static Log LOG = Log.Create(UDSServer.class.getName());
 
     private final String _name;
     private final UDSRequestHandler _handler;
@@ -23,7 +23,7 @@ public class UnixDomainSocketServer {
         return Path.of(System.getProperty("user.home")).resolve(serverName + ".socket");
     }
 
-    public UnixDomainSocketServer(String name, UDSRequestHandler handler) {
+    public UDSServer(String name, UDSRequestHandler handler) {
         _name = name;
         _handler = handler;
     }
