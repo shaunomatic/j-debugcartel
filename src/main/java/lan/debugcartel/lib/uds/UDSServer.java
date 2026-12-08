@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.net.StandardProtocolFamily;
 import java.net.UnixDomainSocketAddress;
 import java.nio.channels.ServerSocketChannel;
+import java.nio.channels.SocketChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import lan.debugcartel.lib.log.Log;
@@ -44,7 +46,16 @@ public class UDSServer {
             server.bind(address);
             LOG.info("Waiting for clients ...");
             while (_isContinue.get()) {
-                executorService.execute(new UDSHandler(_handler, server.accept()));
+                UDSHandler udsHandler = null;
+                try {
+                    udsHandler = new UDSHandler(_handler, server.accept());
+                    executorService.execute(udsHandler);
+                } catch (RejectedExecutionException ree) {
+                    // Handle ThreadPoolExecutor.AbortPolicy
+                    LOG.warning("ExecutorService full");
+                    udsHandler.handleOverloaded();
+                }
+                udsHandler = null;
             }
             LOG.info("Server %s stopping", _name);
         } finally {

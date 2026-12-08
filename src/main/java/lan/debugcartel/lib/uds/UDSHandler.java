@@ -30,7 +30,18 @@ public class UDSHandler implements Runnable {
 
             _requestHandler.handle(in, out);
         } catch (Throwable t) {
-            LOG.failure(t, "Error handling request %s", t.getLocalizedMessage());                
+            LOG.failure(t, "Error handling request %s", t.getLocalizedMessage());
+        }
+    }
+
+    public void handleOverloaded() {
+        try (SocketChannel client = _socketChannel;
+                BufferedWriter out = new BufferedWriter(
+                        Channels.newWriter(client, StandardCharsets.UTF_8))) {
+
+            _requestHandler.handleOverloaded(out);
+        } catch (Throwable t) {
+            LOG.failure(t, "Error handling overloaded request %s", t.getLocalizedMessage());
         }
     }
 }

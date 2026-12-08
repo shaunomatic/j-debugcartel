@@ -9,6 +9,11 @@ import org.junit.Test;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.net.UnixDomainSocketAddress;
+import java.nio.ByteBuffer;
+import java.nio.channels.Channels;
+import java.nio.channels.SocketChannel;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Executors;
 
 public class UDSServerTest {
@@ -26,13 +31,18 @@ public class UDSServerTest {
                     out.flush();
                 }
             }
+            @Override public void handleOverloaded(BufferedWriter out) throws IOException {
+                out.write("We're full!");
+                out.newLine();
+                out.flush();
+            }
         };
     }
 
 	@Test
 	public void testServer() throws Exception {
-
-        var server = new UDSServer("test", requestHandler);
+        var serverName = "test";
+        var server = new UDSServer(serverName, requestHandler);
         var executorService = Executors.newSingleThreadExecutor();
         System.out.println("Starting server");
         var thread = Thread.ofPlatform()
@@ -51,6 +61,22 @@ public class UDSServerTest {
 
         assertTrue("server is still alive", thread.isAlive());
 
+        var path = UDSServer.getUDSFilePath(serverName);
+        var address = UnixDomainSocketAddress.of(path);
+
+        try (var client = SocketChannel.open(address);
+                BufferedReader in = new BufferedReader(
+                        Channels.newReader(client, StandardCharsets.UTF_8));
+                BufferedWriter out = new BufferedWriter(
+                        Channels.newWriter(client, StandardCharsets.UTF_8))) {
+
+            out.write("hello form the client");
+            out.newLine();
+            out.flush();
+
+            var response = in.readAllAsString();
+            System.out.println("Got response: " + response);
+        }
         //assertEquals("Response succeeded", response.statusCode(), 200);
         
     }
