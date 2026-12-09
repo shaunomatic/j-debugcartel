@@ -1,4 +1,4 @@
-package lan.debugcartel.lib.uds;
+package lan.debugcartel.lib.net;
 
 import java.io.IOException;
 import java.nio.channels.SocketChannel;
