@@ -100,3 +100,12 @@ public class Client {
 }
 
 ```
+
+EOT (Ctrl-D) : \u0004
+EOF (Ctrl-Z) : \u001a
+
+Content-Type: text/html; charset=utf-8
+
+
+
+https://docs.oracle.com/en/java/javase/25/core/internet-protocol-and-unix-domain-sockets-nio-example.html

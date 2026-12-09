@@ -6,35 +6,36 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Before;
 import org.junit.Test;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
+import lan.debugcartel.lib.net.SocketRequestHandler;
+
 import java.io.IOException;
 import java.net.UnixDomainSocketAddress;
 import java.nio.ByteBuffer;
-import java.nio.channels.Channels;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Executors;
 
 public class UDSServerTest {
 
-    private UDSRequestHandler requestHandler;
+    private SocketRequestHandler requestHandler;
 
     @Before
     public void setUp() throws Exception {
-        requestHandler = new UDSRequestHandler() {
-            @Override public void handle(BufferedReader in, BufferedWriter out) throws IOException {
-                String request;
-                while ((request = in.readLine()) != null) {
-                    out.write("Received: " + request);
-                    out.newLine();
-                    out.flush();
+        requestHandler = new SocketRequestHandler() {
+            @Override public void handle(SocketChannel sc) throws IOException {
+                var buffer = ByteBuffer.allocate(64 * 1024);
+                int bytesRead = sc.read(buffer);
+                if (bytesRead > 0) {
+                    buffer.flip();
+                    var request = StandardCharsets.UTF_8.decode(buffer);
+                    System.out.println("SERVER - received request:" + request);
+                    var response = "Received: " + request;
+                    sc.write(ByteBuffer.wrap(response.getBytes(StandardCharsets.UTF_8)));
                 }
             }
-            @Override public void handleOverloaded(BufferedWriter out) throws IOException {
-                out.write("We're full!");
-                out.newLine();
-                out.flush();
+            @Override public void handleConnectionLimitExceeded(SocketChannel sc) throws IOException {
+                var response = "We're full!";
+                sc.write(ByteBuffer.wrap(response.getBytes(StandardCharsets.UTF_8)));
             }
         };
     }
@@ -64,18 +65,20 @@ public class UDSServerTest {
         var path = UDSServer.getUDSFilePath(serverName);
         var address = UnixDomainSocketAddress.of(path);
 
-        try (var client = SocketChannel.open(address);
-                BufferedReader in = new BufferedReader(
-                        Channels.newReader(client, StandardCharsets.UTF_8));
-                BufferedWriter out = new BufferedWriter(
-                        Channels.newWriter(client, StandardCharsets.UTF_8))) {
+        try (var client = SocketChannel.open(address)) {
 
-            out.write("hello form the client");
-            out.newLine();
-            out.flush();
+            var request = "Hello from the client";
+            client.write(ByteBuffer.wrap(request.getBytes(StandardCharsets.UTF_8)));
 
-            var response = in.readAllAsString();
-            System.out.println("Got response: " + response);
+            var buffer = ByteBuffer.allocate(64 * 1024);
+            int bytesRead = client.read(buffer);
+            if (bytesRead > 0) {
+                buffer.flip();
+                var response = StandardCharsets.UTF_8.decode(buffer);
+                System.out.println("Got response: " + response);
+            } else {
+                System.out.println("Ya gave be nothin' !");
+            }
         }
         //assertEquals("Response succeeded", response.statusCode(), 200);
         
