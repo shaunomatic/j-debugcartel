@@ -1,6 +1,5 @@
 package lan.debugcartel.lib.uds;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Before;
@@ -65,6 +64,7 @@ public class UDSServerTest {
         var path = UDSServer.getUDSFilePath(serverName);
         var address = UnixDomainSocketAddress.of(path);
 
+        var result = "";
         try (var client = SocketChannel.open(address)) {
 
             var request = "Hello from the client";
@@ -76,11 +76,12 @@ public class UDSServerTest {
                 buffer.flip();
                 var response = StandardCharsets.UTF_8.decode(buffer);
                 System.out.println("Got response: " + response);
+                result = response.toString();
             } else {
                 System.out.println("Ya gave be nothin' !");
             }
         }
-        //assertEquals("Response succeeded", response.statusCode(), 200);
+        assertTrue("Check that we got a result", !result.isEmpty());
         
     }
 }
