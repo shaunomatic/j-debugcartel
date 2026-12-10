@@ -5,7 +5,7 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Before;
 import org.junit.Test;
 
-import lan.debugcartel.lib.net.SocketRequestHandler;
+import lan.debugcartel.lib.net.SocketConnectionHandler;
 
 import java.io.IOException;
 import java.net.UnixDomainSocketAddress;
@@ -17,11 +17,11 @@ import java.util.concurrent.Executors;
 
 public class UDSServerTest {
 
-    private SocketRequestHandler _requestHandler;
+    private SocketConnectionHandler _connectionHandler;
 
     @Before
     public void setUp() throws Exception {
-        _requestHandler = new SocketRequestHandler() {
+        _connectionHandler = new SocketConnectionHandler() {
             @Override public void handle(UUID connectionID, SocketChannel sc) throws IOException {
                 var buffer = ByteBuffer.allocate(64 * 1024);
                 int bytesRead = sc.read(buffer);
@@ -44,7 +44,7 @@ public class UDSServerTest {
 	public void testServer() throws Exception {
         var serverName = "test";
         var executorService = Executors.newSingleThreadExecutor();
-        var daemaonRuntime = UDSServer.createDaemon(executorService, serverName, _requestHandler);
+        var daemaonRuntime = UDSServer.createDaemon(executorService, serverName, _connectionHandler);
         
         System.out.println("Wait to start client");
         Thread.sleep(3000);

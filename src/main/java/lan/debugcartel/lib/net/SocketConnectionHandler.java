@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.nio.channels.SocketChannel;
 import java.util.UUID;
 
-public interface SocketRequestHandler {
+public interface SocketConnectionHandler {
 
     void handle(UUID connectionID, SocketChannel socketChannel) throws IOException;
     

@@ -4,7 +4,6 @@ import static org.junit.Assert.assertTrue;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
-import java.util.Locale;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -19,7 +18,7 @@ public class ConsoleLogTest {
 
     @Before
     public void setUp() throws Exception {
-        testLogger = new ConsoleLog(Locale.ENGLISH, new PrintStream(outStream), new PrintStream(errStream));
+        testLogger = new ConsoleLog(new PrintStream(outStream), new PrintStream(errStream));
         log = Log.Create("ConsoleLogTest");
         loggerCtx = new  ConsoleLog.Context("ConsoleLoggerTest");
     }

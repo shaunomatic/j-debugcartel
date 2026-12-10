@@ -12,23 +12,23 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import lan.debugcartel.lib.log.Log;
 import lan.debugcartel.lib.net.SocketHandler;
-import lan.debugcartel.lib.net.SocketRequestHandler;
+import lan.debugcartel.lib.net.SocketConnectionHandler;
 
 public class UDSServer {
 
     private final static Log LOG = Log.Create(UDSServer.class.getName());
 
     private final String _name;
-    private final SocketRequestHandler _handler;
+    private final SocketConnectionHandler _connectionHandler;
     private final AtomicBoolean _isContinue = new AtomicBoolean(true);
 
     public static Path getUDSFilePath(final String serverName) {
         return Path.of(System.getProperty("user.home")).resolve(serverName + ".socket");
     }
 
-    public UDSServer(String name, SocketRequestHandler handler) {
+    public UDSServer(String name, SocketConnectionHandler connectionHandler) {
         _name = name;
-        _handler = handler;
+        _connectionHandler = connectionHandler;
     }
 
     public void signalStop() {
@@ -52,7 +52,7 @@ public class UDSServer {
             while (_isContinue.get()) {
                 final var socketChannel = server.accept();
                 if (socketChannel == null) continue;
-                final var udsHandler =  new SocketHandler(_handler, socketChannel);
+                final var udsHandler =  new SocketHandler(_connectionHandler, socketChannel);
                 try {
                     executorService.execute(udsHandler);
                 } catch (RejectedExecutionException ree) {
@@ -71,7 +71,7 @@ public class UDSServer {
 
     public static DaemonRuntime createDaemon(final ExecutorService executorService, 
                                       final String serverName, 
-                                      final SocketRequestHandler handler) {
+                                      final SocketConnectionHandler handler) {
         final var server = new UDSServer(serverName, handler);
         final var thread = Thread.ofPlatform()
             .daemon()
