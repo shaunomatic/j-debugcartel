@@ -22,7 +22,7 @@ public class UDSServer {
     private final SocketRequestHandler _handler;
     private final AtomicBoolean _isContinue = new AtomicBoolean(true);
 
-    public static Path getUDSFilePath(String serverName) {
+    public static Path getUDSFilePath(final String serverName) {
         return Path.of(System.getProperty("user.home")).resolve(serverName + ".socket");
     }
 
@@ -35,19 +35,24 @@ public class UDSServer {
         _isContinue.set(false);
     }
 
-    public void runServer(ExecutorService executorService) throws IOException {
-        LOG.info("Starting UnixDomainSocket server %s", _name);
-        var path = getUDSFilePath(_name);
-        LOG.info("Using socket file %s", path);
+    public void runServer(final ExecutorService executorService) throws IOException {
+        LOG.info("Starting UnixDomainSocket server" + _name);
+        final var path = getUDSFilePath(_name);
+        LOG.info("Using socket file " +  path);
         Files.deleteIfExists(path); // Remove a leftover socket file
 
-        var address = UnixDomainSocketAddress.of(path);
+        final var address = UnixDomainSocketAddress.of(path);
 
         try (var server = ServerSocketChannel.open(StandardProtocolFamily.UNIX)) {
+            // Blocking should be the default but setting explicitly
+            server.configureBlocking(true);
             server.bind(address);
+            
             LOG.info("Waiting for clients ...");
             while (_isContinue.get()) {
-                SocketHandler udsHandler =  new SocketHandler(_handler, server.accept());
+                final var socketChannel = server.accept();
+                if (socketChannel == null) continue;
+                final var udsHandler =  new SocketHandler(_handler, socketChannel);
                 try {
                     executorService.execute(udsHandler);
                 } catch (RejectedExecutionException ree) {
@@ -56,9 +61,27 @@ public class UDSServer {
                     udsHandler.handleConnectionLimitExceeded();
                 } 
             }
-            LOG.info("Server %s stopping", _name);
+            LOG.info("Stopping server " +  _name);
         } finally {
             Files.deleteIfExists(path); // Try to cleanup
         }
+    }
+
+    public record DaemonRuntime(Thread thread, UDSServer usdServer) {}
+
+    public static DaemonRuntime createDaemon(final ExecutorService executorService, 
+                                      final String serverName, 
+                                      final SocketRequestHandler handler) {
+        final var server = new UDSServer(serverName, handler);
+        final var thread = Thread.ofPlatform()
+            .daemon()
+            .start(() ->  {
+                try {
+                    server.runServer(executorService);
+                } catch (Throwable t) {
+                    LOG.failure(t, "Daemon thread failure for server: " + serverName);
+                }
+            });
+        return new DaemonRuntime(thread, server);
     }
 }

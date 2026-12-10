@@ -12,16 +12,17 @@ import java.net.UnixDomainSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import java.util.concurrent.Executors;
 
 public class UDSServerTest {
 
-    private SocketRequestHandler requestHandler;
+    private SocketRequestHandler _requestHandler;
 
     @Before
     public void setUp() throws Exception {
-        requestHandler = new SocketRequestHandler() {
-            @Override public void handle(SocketChannel sc) throws IOException {
+        _requestHandler = new SocketRequestHandler() {
+            @Override public void handle(UUID connectionID, SocketChannel sc) throws IOException {
                 var buffer = ByteBuffer.allocate(64 * 1024);
                 int bytesRead = sc.read(buffer);
                 if (bytesRead > 0) {
@@ -42,24 +43,14 @@ public class UDSServerTest {
 	@Test
 	public void testServer() throws Exception {
         var serverName = "test";
-        var server = new UDSServer(serverName, requestHandler);
         var executorService = Executors.newSingleThreadExecutor();
-        System.out.println("Starting server");
-        var thread = Thread.ofPlatform()
-            .daemon()
-            .start(() ->  {
-                try {
-                    server.runServer(executorService);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            });
+        var daemaonRuntime = UDSServer.createDaemon(executorService, serverName, _requestHandler);
         
         System.out.println("Wait to start client");
         Thread.sleep(3000);
         System.out.println("Starting client ...");
 
-        assertTrue("server is still alive", thread.isAlive());
+        assertTrue("server is still alive", daemaonRuntime.thread().isAlive());
 
         var path = UDSServer.getUDSFilePath(serverName);
         var address = UnixDomainSocketAddress.of(path);

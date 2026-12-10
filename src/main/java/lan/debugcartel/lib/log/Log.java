@@ -14,19 +14,19 @@ public final class Log {
         _context = context;
     }
 
-    public void info(String format, Object... args) {
-        CONSOLE_LOG.info(_context, format, args);
+    public void info(String text) {
+        CONSOLE_LOG.info(_context, text);
     }
 
-    public void warning(String format, Object... args) {
-        CONSOLE_LOG.warning(_context, format, args);
+    public void warning(String text) {
+        CONSOLE_LOG.warning(_context, text);
     }
 
-    public void failure(String format, Object... args) {
-        CONSOLE_LOG.failure(_context, format, args);
+    public void failure(String text) {
+        CONSOLE_LOG.failure(_context, text);
     }
 
-    public void failure(Throwable t, String format, Object... args) {
-        CONSOLE_LOG.failure(_context, t, format, args);
+    public void failure(Throwable t, String text) {
+        CONSOLE_LOG.failure(t, _context, text);
     }
 }

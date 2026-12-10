@@ -26,15 +26,14 @@ public class ConsoleLogTest {
 
 	@Test
 	public void testConnection() throws Exception {
-        var name = "Bob";
         log.info(" !!! Expected exceptions for testing are coming ... !!!");
-        log.failure("%s, this is an error", name);
-        log.failure(new Throwable(), "%s, this is an error with exception", name);
+        log.failure("This is an error ");
+        log.failure(new Throwable(), "This is an error with exception");
         log.info(" !!! Expected exceptions for testing are done !!!");
         testLogger.failure(loggerCtx, "This is an error");
-        log.warning("%s, this is a warning", name);
+        log.warning("This is a warning");
         testLogger.warning(loggerCtx, "This is a warning");
-        log.info("%s, this is info", name);
+        log.info("This is info");
         testLogger.info(loggerCtx, "This is info");
 
         assertTrue("out stream", outStream.size() > 0);

@@ -12,7 +12,6 @@ public final class ConsoleLog {
     record Context(String name) {}
 
     private final static char SEPARATOR_CHAR = '|';
-    private final static String LINE_SEPARATOR = System.lineSeparator();
     private final static String INFO_PREFIX = "INFO" + SEPARATOR_CHAR;
     private final static String WARN_PREFIX = "WARN" + SEPARATOR_CHAR;
     private final static String FAIL_PREFIX = "FAIL" + SEPARATOR_CHAR;
@@ -50,34 +49,36 @@ public final class ConsoleLog {
         this(Locale.getDefault(), System.out, System.err);
     }
 
-    public void info(Context context, String format, Object... args) {
-        log(_outStream, INFO_PREFIX, createDateTimeString(), context, format, args);
+    public void info(Context context, String text) {
+        log(_outStream, INFO_PREFIX, createDateTimeString(), context, text);
     }
 
-    public void warning(Context context, String format, Object... args) {
-        log(_outStream, WARN_PREFIX, createDateTimeString(), context, format, args);
+    public void warning(Context context, String text) {
+        log(_outStream, WARN_PREFIX, createDateTimeString(), context, text);
     }
 
-    public void failure(Context context, String format, Object... args) {
-        log(_errStream, FAIL_PREFIX, createDateTimeString(), context, format, args);
+    public void failure(Context context, String text) {
+        log(_errStream, FAIL_PREFIX, createDateTimeString(), context, text);
     }
 
-    public void failure(Context context, Throwable t, String format, Object... args) {
-        log(_errStream, FAIL_PREFIX, createDateTimeString(), context, format, args);
-        t.printStackTrace(_errStream);
-        _errStream.flush();
-        var tCause = t.getCause();
-        if (tCause != null) {
-            _errStream.format("EXCEPTION CAUSE %s", LINE_SEPARATOR);
-            tCause.printStackTrace(_errStream);
+    public void failure(Throwable t, Context context, String text) {
+        log(_errStream, FAIL_PREFIX, createDateTimeString(), context, text);
+        if (t != null) {
+            t.printStackTrace(_errStream);
             _errStream.flush();
+            final var tCause = t.getCause();
+            if (tCause != null) {
+                _errStream.println("EXCEPTION CAUSE");
+                tCause.printStackTrace(_errStream);
+                _errStream.flush();
+            }
         }
     }
 
-    void log(PrintStream pStream, String level, String dateTime, Context context, String format, Object... args) {
-        var f = level + dateTime + SEPARATOR_CHAR +  Thread.currentThread().getName() + 
-                    SEPARATOR_CHAR + context.name + SEPARATOR_CHAR + format + LINE_SEPARATOR;
-        pStream.format(_locale, f, args);
+    void log(PrintStream pStream, String level, String dateTime, Context context, String text) {
+        final var f = level + dateTime + SEPARATOR_CHAR +  Thread.currentThread().getName() + 
+                    SEPARATOR_CHAR + context.name + SEPARATOR_CHAR + text;
+        pStream.println(f);
         pStream.flush();
     }
 

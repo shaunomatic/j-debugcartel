@@ -44,68 +44,14 @@ https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/concurren
 
 May prefer ThreadPoolExecutor.AbortPolicy which will throw RejectedExecutionException
 
+##  NIO Sockets
 
-Server
-```java
-import java.net.StandardProtocolFamily;
-import java.net.UnixDomainSocketAddress;
-import java.nio.ByteBuffer;
-import java.nio.channels.ServerSocketChannel;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.charset.StandardCharsets;
+https://docs.oracle.com/en/java/javase/25/core/internet-protocol-and-unix-domain-sockets-nio-example.html
 
-public class Server {
-    public static void main(String[] args) throws Exception {
-        Path path = Path.of("/tmp/java-example.sock");
-        Files.deleteIfExists(path); // Remove a leftover socket file
-
-        try (var server =
-                     ServerSocketChannel.open(StandardProtocolFamily.UNIX)) {
-            server.bind(UnixDomainSocketAddress.of(path));
-            System.out.println("Waiting for client...");
-
-            try (var client = server.accept()) {
-                var buffer = ByteBuffer.allocate(1024);
-                client.read(buffer);
-                buffer.flip();
-                System.out.println(StandardCharsets.UTF_8.decode(buffer));
-            }
-        } finally {
-            Files.deleteIfExists(path); // Socket files are not removed automatically
-        }
-    }
-}
-
-```
-
-Client
-```java
-import java.net.UnixDomainSocketAddress;
-import java.nio.ByteBuffer;
-import java.nio.channels.SocketChannel;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-
-public class Client {
-    public static void main(String[] args) throws Exception {
-        var address =
-                UnixDomainSocketAddress.of(Path.of("/tmp/java-example.sock"));
-
-        try (var client = SocketChannel.open(address)) {
-            client.write(ByteBuffer.wrap(
-                    "Hello from the client".getBytes(StandardCharsets.UTF_8)));
-        }
-    }
-}
-
-```
+## Control Chars
 
 EOT (Ctrl-D) : \u0004
 EOF (Ctrl-Z) : \u001a
 
 Content-Type: text/html; charset=utf-8
 
-
-
-https://docs.oracle.com/en/java/javase/25/core/internet-protocol-and-unix-domain-sockets-nio-example.html
