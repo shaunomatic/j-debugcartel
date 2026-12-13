@@ -12,7 +12,6 @@ import java.net.UnixDomainSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.SocketChannel;
 import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 import java.util.concurrent.Executors;
 
 public class UDSServerTest {
@@ -22,7 +21,7 @@ public class UDSServerTest {
     @Before
     public void setUp() throws Exception {
         _connectionHandler = new SocketConnectionHandler() {
-            @Override public void handle(UUID connectionID, SocketChannel sc) throws IOException {
+            @Override public void handle(long connectionCount, SocketChannel sc) throws IOException {
                 var buffer = ByteBuffer.allocate(64 * 1024);
                 int bytesRead = sc.read(buffer);
                 if (bytesRead > 0) {
@@ -32,10 +31,6 @@ public class UDSServerTest {
                     var response = "Received: " + request;
                     sc.write(ByteBuffer.wrap(response.getBytes(StandardCharsets.UTF_8)));
                 }
-            }
-            @Override public void handleConnectionLimitExceeded(SocketChannel sc) throws IOException {
-                var response = "We're full!";
-                sc.write(ByteBuffer.wrap(response.getBytes(StandardCharsets.UTF_8)));
             }
         };
     }

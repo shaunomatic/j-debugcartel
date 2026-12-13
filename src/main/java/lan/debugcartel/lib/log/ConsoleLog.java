@@ -15,7 +15,7 @@ public final class ConsoleLog {
     private final static String INFO_PREFIX = "INFO" + SEPARATOR_CHAR;
     private final static String WARN_PREFIX = "WARN" + SEPARATOR_CHAR;
     private final static String FAIL_PREFIX = "FAIL" + SEPARATOR_CHAR;
-    private final static String DATE_TIME_PATTERN = "yyyyMMddHHmmss";
+    private final static String DATE_TIME_PATTERN = "yyyyMMdd" + SEPARATOR_CHAR + "HHmmssSSS";
 
     private final PrintStream _outStream;
     private final PrintStream _errStream;

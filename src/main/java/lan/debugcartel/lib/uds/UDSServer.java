@@ -9,26 +9,37 @@ import java.nio.file.Path;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.LongUnaryOperator;
 
 import lan.debugcartel.lib.log.Log;
 import lan.debugcartel.lib.net.SocketHandler;
+import lan.debugcartel.lib.net.DoNothingSocketConnectionLimitHandler;
 import lan.debugcartel.lib.net.SocketConnectionHandler;
+import lan.debugcartel.lib.net.SocketConnectionLimitHandler;
 
 public class UDSServer {
 
     private final static Log LOG = Log.Create(UDSServer.class.getName());
+    private final static LongUnaryOperator ADD_ONE = (x) -> x + 1;
 
     private final String _name;
     private final SocketConnectionHandler _connectionHandler;
+    private final SocketConnectionLimitHandler _connectionLimitHandler;
     private final AtomicBoolean _isContinue = new AtomicBoolean(true);
+    private final AtomicLong _connectionCount = new AtomicLong(0);
+    private final AtomicLong _connectionLimitCount = new AtomicLong(0);
 
     public static Path getUDSFilePath(final String serverName) {
         return Path.of(System.getProperty("user.home")).resolve(serverName + ".socket");
     }
 
-    public UDSServer(String name, SocketConnectionHandler connectionHandler) {
+    public UDSServer(String name, 
+                     SocketConnectionHandler connectionHandler, 
+                     SocketConnectionLimitHandler connectionLimitHandler) {
         _name = name;
         _connectionHandler = connectionHandler;
+        _connectionLimitHandler = connectionLimitHandler;
     }
 
     public void signalStop() {
@@ -52,12 +63,16 @@ public class UDSServer {
             while (_isContinue.get()) {
                 final var socketChannel = server.accept();
                 if (socketChannel == null) continue;
-                final var udsHandler =  new SocketHandler(_connectionHandler, socketChannel);
+                final var udsHandler =  new SocketHandler(_connectionHandler, 
+                                                          _connectionLimitHandler, 
+                                                          socketChannel, 
+                                                          _connectionCount.updateAndGet(ADD_ONE));
                 try {
                     executorService.execute(udsHandler);
                 } catch (RejectedExecutionException ree) {
                     // Handle ThreadPoolExecutor.AbortPolicy
-                    LOG.warning("ExecutorService full");
+                    var limitCount = _connectionLimitCount.updateAndGet(ADD_ONE);
+                    LOG.warning("ExecutorService limit count: " + limitCount);
                     udsHandler.handleConnectionLimitExceeded();
                 } 
             }
@@ -67,12 +82,21 @@ public class UDSServer {
         }
     }
 
+    public long getConnectionCount() {
+        return _connectionCount.get();
+    }
+
+    public long getConnectionLimitCount() {
+        return _connectionLimitCount.get();
+    }
+
     public record DaemonRuntime(Thread thread, UDSServer usdServer) {}
 
     public static DaemonRuntime createDaemon(final ExecutorService executorService, 
                                       final String serverName, 
-                                      final SocketConnectionHandler handler) {
-        final var server = new UDSServer(serverName, handler);
+                                      final SocketConnectionHandler handler,
+                                      final SocketConnectionLimitHandler limitHandler) {
+        final var server = new UDSServer(serverName, handler, limitHandler);
         final var thread = Thread.ofPlatform()
             .daemon()
             .start(() ->  {
@@ -84,4 +108,10 @@ public class UDSServer {
             });
         return new DaemonRuntime(thread, server);
     }
+
+    public static DaemonRuntime createDaemon(final ExecutorService executorService, 
+                                      final String serverName, 
+                                      final SocketConnectionHandler handler) {
+        return createDaemon(executorService, serverName, handler, new DoNothingSocketConnectionLimitHandler());
+   }
 }
