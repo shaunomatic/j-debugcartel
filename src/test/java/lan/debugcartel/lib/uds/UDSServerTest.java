@@ -5,7 +5,9 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Before;
 import org.junit.Test;
 
+import lan.debugcartel.lib.net.DoNothingSocketConnectionLimitHandler;
 import lan.debugcartel.lib.net.SocketConnectionHandler;
+import lan.debugcartel.lib.net.SocketConnectionLimitHandler;
 
 import java.io.IOException;
 import java.net.UnixDomainSocketAddress;
@@ -17,6 +19,8 @@ import java.util.concurrent.Executors;
 public class UDSServerTest {
 
     private SocketConnectionHandler _connectionHandler;
+    private SocketConnectionLimitHandler _connectionLimitHandler;
+    private UDSPathResolver _udsPathResolver;
 
     @Before
     public void setUp() throws Exception {
@@ -33,13 +37,16 @@ public class UDSServerTest {
                 }
             }
         };
+        _connectionLimitHandler = new DoNothingSocketConnectionLimitHandler();
+        _udsPathResolver = new HomeUDSPathResolver();
     }
 
 	@Test
 	public void testServer() throws Exception {
         var serverName = "test";
         var executorService = Executors.newSingleThreadExecutor();
-        var daemaonRuntime = UDSServer.createDaemon(executorService, serverName, _connectionHandler);
+        var daemaonRuntime = UDSServer.createDaemon(executorService, serverName, _connectionHandler, 
+                                                    _connectionLimitHandler, _udsPathResolver);
         
         System.out.println("Wait to start client");
         Thread.sleep(3000);
@@ -47,7 +54,7 @@ public class UDSServerTest {
 
         assertTrue("server is still alive", daemaonRuntime.thread().isAlive());
 
-        var path = UDSServer.getUDSFilePath(serverName);
+        var path = _udsPathResolver.getUDSFilePath(serverName);
         var address = UnixDomainSocketAddress.of(path);
 
         var result = "";

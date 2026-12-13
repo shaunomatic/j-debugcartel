@@ -26,29 +26,35 @@ public class UDSServer {
     private final String _name;
     private final SocketConnectionHandler _connectionHandler;
     private final SocketConnectionLimitHandler _connectionLimitHandler;
+    private final UDSPathResolver _udsPathResolver;
+
     private final AtomicBoolean _isContinue = new AtomicBoolean(true);
     private final AtomicLong _connectionCount = new AtomicLong(0);
     private final AtomicLong _connectionLimitCount = new AtomicLong(0);
 
-    public static Path getUDSFilePath(final String serverName) {
-        return Path.of(System.getProperty("user.home")).resolve(serverName + ".socket");
-    }
-
     public UDSServer(String name, 
                      SocketConnectionHandler connectionHandler, 
-                     SocketConnectionLimitHandler connectionLimitHandler) {
+                     SocketConnectionLimitHandler connectionLimitHandler,
+                     UDSPathResolver udsPathResolver) {
         _name = name;
         _connectionHandler = connectionHandler;
         _connectionLimitHandler = connectionLimitHandler;
+        _udsPathResolver = udsPathResolver;
     }
 
     public void signalStop() {
         _isContinue.set(false);
     }
 
+    public Path getUDSFilePath() {
+        var udsPath = _udsPathResolver.getUDSFilePath(_name);
+        LOG.info("Using Unix Domain Socket file path: " + udsPath);
+        return udsPath;
+    }
+
     public void runServer(final ExecutorService executorService) throws IOException {
         LOG.info("Starting UnixDomainSocket server" + _name);
-        final var path = getUDSFilePath(_name);
+        final var path = getUDSFilePath();
         LOG.info("Using socket file " +  path);
         Files.deleteIfExists(path); // Remove a leftover socket file
 
@@ -95,8 +101,9 @@ public class UDSServer {
     public static DaemonRuntime createDaemon(final ExecutorService executorService, 
                                       final String serverName, 
                                       final SocketConnectionHandler handler,
-                                      final SocketConnectionLimitHandler limitHandler) {
-        final var server = new UDSServer(serverName, handler, limitHandler);
+                                      final SocketConnectionLimitHandler limitHandler,
+                                      final UDSPathResolver udsPathResolver) {
+        final var server = new UDSServer(serverName, handler, limitHandler, udsPathResolver);
         final var thread = Thread.ofPlatform()
             .daemon()
             .start(() ->  {
@@ -112,6 +119,7 @@ public class UDSServer {
     public static DaemonRuntime createDaemon(final ExecutorService executorService, 
                                       final String serverName, 
                                       final SocketConnectionHandler handler) {
-        return createDaemon(executorService, serverName, handler, new DoNothingSocketConnectionLimitHandler());
+        return createDaemon(executorService, serverName, handler, 
+            new DoNothingSocketConnectionLimitHandler(), new HomeUDSPathResolver());
    }
 }
