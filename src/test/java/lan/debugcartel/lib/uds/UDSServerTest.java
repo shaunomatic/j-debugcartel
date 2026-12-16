@@ -5,9 +5,9 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Before;
 import org.junit.Test;
 
-import lan.debugcartel.lib.net.DoNothingSocketConnectionLimitHandler;
-import lan.debugcartel.lib.net.SocketConnectionHandler;
-import lan.debugcartel.lib.net.SocketConnectionLimitHandler;
+import lan.debugcartel.lib.io.DoNothingSocketConnectionLimitHandler;
+import lan.debugcartel.lib.io.SocketConnectionHandler;
+import lan.debugcartel.lib.io.SocketConnectionLimitHandler;
 
 import java.io.IOException;
 import java.net.UnixDomainSocketAddress;

@@ -5,7 +5,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.lang.ProcessBuilder.Redirect;
-import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -88,28 +87,27 @@ public class ProcRunner {
         return pb;
     }
 
-    public ProcResult run(final ProcDefinition procDefinition) throws IOException {
+    public ProcResult run(final UUID uuid, final ProcDefinition procDefinition) throws IOException {
         if (!validateDirCanWrite(_logDir)) {
             throw new IOException("No writeable directory found for path: " + _logDir);
         }
-        var uuid = UUID.randomUUID();
         int exitCode = -1;
         var description = "";
         var logFilename = uuid.toString() + ".log";
         var logPath = _logDir.toPath().resolve(logFilename).toFile();
         var logEntries = new ArrayList<String>();
         // Add some prefix details to the log which tests log file update before the external process uses it.
-        logEntries.add("--- Pre process execution details start ---");
-        logEntries.add("EXECUTION ID: " + uuid);
-        logEntries.add("EXECUTION COMMAND: " + procDefinition.command());
-        logEntries.add("LOG DIRECTORY: " + getPathProviderDetails(_logDir));
-        logEntries.add("WORKING DIRECTORY: " + getPathProviderDetails(procDefinition.workingDir()));
+        logEntries.add("# --- Pre process execution details start ---");
+        logEntries.add("# EXECUTION ID: " + uuid);
+        logEntries.add("# EXECUTION COMMAND: " + procDefinition.command());
+        logEntries.add("# LOG DIRECTORY: " + getPathProviderDetails(_logDir));
+        logEntries.add("# WORKING DIRECTORY: " + getPathProviderDetails(procDefinition.workingDir()));
         var startTime = createDateTimeString();
-        logEntries.add("UTC START TIME: " + startTime);
-        logEntries.add("--- Pre process execution details end ---");
+        logEntries.add("# UTC START TIME: " + startTime);
+        logEntries.add("# --- Pre process execution details end ---");
         writeOutput(logPath, logEntries);
         logEntries.clear();
-        logEntries.add("--- Post process execution details start ---");
+        logEntries.add("# --- Post process execution details start ---");
 
         // ProcessBuilder builder = new ProcessBuilder("ping", "-c", "3", "github.com");
         var builder = createBuilder(procDefinition, _logDir);
